@@ -1,0 +1,104 @@
+<!-- templates/index.html -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>Vulnerability Analyzer</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(to right, #1e3c72, #2a5298);
+        color: #fff;
+        text-align: center;
+        padding: 50px;
+      }
+      h1 {
+        margin-bottom: 40px;
+      }
+      form {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 30px;
+        border-radius: 10px;
+        display: inline-block;
+      }
+      input[type="file"] {
+        margin-bottom: 20px;
+        padding: 5px;
+        border-radius: 5px;
+      }
+      input[type="submit"] {
+        background-color: #00bfff;
+        border: none;
+        padding: 10px 20px;
+        color: #fff;
+        font-size: 16px;
+        cursor: pointer;
+        border-radius: 5px;
+        transition: background 0.3s;
+      }
+      input[type="submit"]:hover {
+        background-color: #009acd;
+      }
+      label {
+        display: block;
+        margin-bottom: 20px;
+        font-size: 16px;
+      }
+      .result {
+        margin-top: 30px;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 20px;
+        border-radius: 10px;
+        text-align: left;
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
+        overflow-wrap: break-word;
+      }
+      a.download-link {
+        color: #00ffff;
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Vulnerability Analyzer</h1>
+
+    <form method="post" enctype="multipart/form-data" id="uploadForm">
+      <input type="file" name="file" required><br>
+      <label>
+        <input type="checkbox" name="save_json"> Save JSON results
+      </label><br>
+      <input type="submit" value="Upload & Analyze">
+    </form>
+
+    <div id="resultContainer" class="result" style="display:none;">
+      <h2>Analysis Result:</h2>
+      <pre id="resultJSON"></pre>
+      <a id="downloadLink" class="download-link" href="#" target="_blank">Download JSON</a>
+    </div>
+
+    <script>
+      const form = document.getElementById("uploadForm");
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const formData = new FormData(form);
+        const response = await fetch("/", {
+          method: "POST",
+          body: formData
+        });
+        const data = await response.json();
+
+        document.getElementById("resultContainer").style.display = "block";
+        document.getElementById("resultJSON").textContent = JSON.stringify(data.results, null, 2);
+
+        if (data.download) {
+          document.getElementById("downloadLink").href = data.download;
+          document.getElementById("downloadLink").style.display = "inline";
+        } else {
+          document.getElementById("downloadLink").style.display = "none";
+        }
+      });
+    </script>
+  </body>
+</html>
